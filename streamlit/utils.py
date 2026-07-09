@@ -14,12 +14,12 @@ MODEL_DIR = PROJECT_ROOT / "models"
 ASSET_DIR = PROJECT_ROOT / "assets"
 
 THEME = {
-    "background": "#FAFAFA",
-    "surface": "#FFFFFF",
-    "primary": "#5E60CE",
-    "secondary": "#64DFDF",
-    "text": "#343A40",
-    "accent": "#FFB4C6",
+    "background": "#3D2B27",
+    "surface": "#443C5E",
+    "primary": "#BF7185",
+    "secondary": "#A99FBF",
+    "text": "#E2C2BC",
+    "accent": "#BF7185",
 }
 
 
@@ -84,31 +84,42 @@ def inject_theme_css() -> None:
             background: var(--bg);
             color: var(--text);
         }}
+        .stApp > header {{
+            background-color: transparent !important;
+        }}
         [data-testid="stSidebar"] {{
-            background: linear-gradient(180deg, #ffffff 0%, #f4f4ff 100%);
-            border-right: 1px solid rgba(94, 96, 206, 0.15);
+            background: var(--surface);
+            border-right: 1px solid rgba(226, 194, 188, 0.1);
+        }}
+        .stMarkdown, p, h1, h2, h3, h4, h5, h6, span, label, div[data-testid="stMetricLabel"] {{
+            color: var(--text) !important;
         }}
         .hero {{
             border-radius: 18px;
             padding: 1.4rem 1.6rem;
-            color: white;
-            background: linear-gradient(135deg, var(--primary), #7678ed);
-            box-shadow: 0 18px 45px rgba(94, 96, 206, 0.20);
-            margin-bottom: 1rem;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--primary), var(--surface));
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.20);
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(226, 194, 188, 0.1);
+        }}
+        .hero h1 {{
+            color: var(--text) !important;
         }}
         .metric-card {{
             background: var(--surface);
             border-radius: 18px;
             padding: 1.1rem;
-            box-shadow: 0 14px 34px rgba(52, 58, 64, 0.08);
-            border: 1px solid rgba(94, 96, 206, 0.08);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(226, 194, 188, 0.1);
+            color: var(--text);
         }}
         .prediction-positive {{
-            background: linear-gradient(135deg, rgba(100, 223, 223, 0.22), white);
+            background: linear-gradient(135deg, rgba(169, 159, 191, 0.15), rgba(68, 60, 94, 0.6));
             border-left: 6px solid var(--secondary);
         }}
         .prediction-negative {{
-            background: linear-gradient(135deg, rgba(255, 180, 198, 0.24), white);
+            background: linear-gradient(135deg, rgba(191, 113, 133, 0.15), rgba(68, 60, 94, 0.6));
             border-left: 6px solid var(--accent);
         }}
         .word-chip {{
@@ -116,14 +127,34 @@ def inject_theme_css() -> None:
             padding: 0.28rem 0.55rem;
             margin: 0.18rem;
             border-radius: 999px;
-            background: rgba(94, 96, 206, 0.10);
+            background: rgba(226, 194, 188, 0.10);
             color: var(--text);
         }}
         div[data-testid="stMetric"] {{
             background: var(--surface);
             border-radius: 18px;
             padding: 1rem;
-            box-shadow: 0 10px 28px rgba(52, 58, 64, 0.07);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(226, 194, 188, 0.1);
+        }}
+        div[data-testid="stMetricValue"] {{
+            color: var(--text) !important;
+        }}
+        .stButton>button {{
+            background-color: var(--primary);
+            color: var(--background) !important;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+        }}
+        .stButton>button:hover {{
+            background-color: var(--secondary);
+            color: var(--background) !important;
+        }}
+        /* Improve dataframe styling for dark theme */
+        [data-testid="stDataFrame"] {{
+            background-color: var(--surface);
+            border-radius: 10px;
         }}
         </style>
         """,

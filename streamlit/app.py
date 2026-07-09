@@ -48,7 +48,7 @@ def hero(title: str, subtitle: str) -> None:
 
 def page_home() -> None:
     if (ASSET_DIR / "banner.png").exists():
-        st.image(str(ASSET_DIR / "banner.png"), use_container_width=True)
+        st.image(str(ASSET_DIR / "banner.png"), use_column_width=True)
     hero("Twitter Sentiment Analysis", "A professional NLP dashboard for live prediction, batch scoring, model comparison, and explainability.")
     metrics = ensure_model()
     metric_row(metrics)
@@ -81,32 +81,44 @@ def page_dashboard() -> None:
     total = len(df)
     pos = int((df["sentiment"] == 1).sum())
     neg = int((df["sentiment"] == 0).sum())
+    
+    st.markdown("<br>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     c1.metric("Sample Rows", f"{total:,}")
     c2.metric("Positive", f"{pos:,}")
     c3.metric("Negative", f"{neg:,}")
+    st.markdown("<br>", unsafe_allow_html=True)
 
     df = df.assign(
         sentiment_name=df["sentiment"].map({0: "Negative", 1: "Positive"}),
         tweet_length=df["tweet"].str.len(),
         word_count=df["tweet"].str.split().str.len(),
     )
+    
+    def apply_theme(fig):
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font_color=THEME["text"]
+        )
+        return fig
+
     left, right = st.columns(2)
     with left:
         fig = px.pie(df, names="sentiment_name", color="sentiment_name", color_discrete_map={"Positive": THEME["secondary"], "Negative": THEME["accent"]})
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(apply_theme(fig), use_container_width=True)
     with right:
         fig = px.histogram(df, x="tweet_length", color="sentiment_name", nbins=50, color_discrete_map={"Positive": THEME["secondary"], "Negative": THEME["accent"]})
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(apply_theme(fig), use_container_width=True)
 
     fig = px.box(df, x="sentiment_name", y="word_count", color="sentiment_name", color_discrete_map={"Positive": THEME["secondary"], "Negative": THEME["accent"]})
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(apply_theme(fig), use_container_width=True)
 
     words = " ".join(df["tweet"].head(20000)).split()
     top = pd.Series(words).value_counts().head(30).reset_index()
     top.columns = ["word", "count"]
-    fig = px.bar(top, x="count", y="word", orientation="h", color="count", color_continuous_scale=["#64DFDF", "#5E60CE"])
-    st.plotly_chart(fig, use_container_width=True)
+    fig = px.bar(top, x="count", y="word", orientation="h", color="count", color_continuous_scale=[THEME["accent"], THEME["primary"]])
+    st.plotly_chart(apply_theme(fig), use_container_width=True)
 
 
 def page_live_prediction() -> None:
@@ -157,11 +169,22 @@ def page_model_comparison() -> None:
         ]
     )
     st.dataframe(comparison, use_container_width=True)
+    
+    st.markdown("<br>", unsafe_allow_html=True)
     model = st.selectbox("Model", comparison["Model"])
     selected = comparison[comparison["Model"] == model].iloc[0]
     st.write("Selected model:", selected.to_dict())
-    fig = px.bar(comparison, x="Model", y=["Accuracy", "Precision", "Recall", "F1", "ROC"], barmode="group")
-    st.plotly_chart(fig, use_container_width=True)
+    
+    def apply_theme(fig):
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font_color=THEME["text"]
+        )
+        return fig
+        
+    fig = px.bar(comparison, x="Model", y=["Accuracy", "Precision", "Recall", "F1", "ROC"], barmode="group", color_discrete_sequence=[THEME["primary"], THEME["secondary"], THEME["accent"], THEME["text"], "#ffffff"])
+    st.plotly_chart(apply_theme(fig), use_container_width=True)
 
 
 def page_explain_prediction() -> None:
@@ -169,12 +192,23 @@ def page_explain_prediction() -> None:
     tweet = st.text_area("Tweet to explain", value="The update is amazing, fast, and really easy to use.", height=130)
     result = predict_one(tweet)
     features = top_linear_features(tweet)
+    
+    st.markdown("<br>", unsafe_allow_html=True)
     st.metric("Prediction", f"{result['sentiment']} ({result['confidence'] * 100:.2f}%)")
+    
+    def apply_theme(fig):
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font_color=THEME["text"]
+        )
+        return fig
+        
     if not features.empty:
         important_words = features["feature"].str.split().str[0].tolist()
         st.markdown(highlighted_words(tweet, important_words), unsafe_allow_html=True)
-        fig = px.bar(features, x="weight", y="feature", orientation="h", color="weight", color_continuous_scale=["#FFB4C6", "#64DFDF"])
-        st.plotly_chart(fig, use_container_width=True)
+        fig = px.bar(features, x="weight", y="feature", orientation="h", color="weight", color_continuous_scale=[THEME["accent"], THEME["secondary"]])
+        st.plotly_chart(apply_theme(fig), use_container_width=True)
     else:
         st.info("No explainable features found for this input.")
 

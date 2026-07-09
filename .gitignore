@@ -39,3 +39,8 @@ dataset/
 
 # Logs
 *.log
+
+# Documentation
+*.md
+!README.md
+docs/
